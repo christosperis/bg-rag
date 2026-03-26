@@ -1,0 +1,19 @@
+### Upload Rules (Multipart)
+POST http://localhost:8080/game/upload
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="Rules_Agricola-RE_EN.pdf"
+
+< ../Rules_Agricola-RE_EN.pdf
+--boundary--
+
+### Ask a question
+GET http://localhost:8080/game/ask?q=How much tiles are there in the game?
+
+###
+GET http://localhost:8080/game/ask?q=How%20canyou%20double%20the%20capacity%20of%20a%20pasture
+
+
+### How to play
+GET http://localhost:8080/game/how-to-play

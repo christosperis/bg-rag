@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Board Game RAG</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 2em;
+        }
+        #chat-container {
+            border: 1px solid #ccc;
+            padding: 1em;
+            width: 80%;
+            max-width: 800px;
+            height: 400px;
+            overflow-y: scroll;
+            margin-bottom: 1em;
+        }
+        #input-container {
+            width: 80%;
+            max-width: 800px;
+            display: flex;
+        }
+        #question-input {
+            flex-grow: 1;
+            padding: 0.5em;
+        }
+        #upload-container {
+            margin-bottom: 2em;
+        }
+    </style>
+</head>
+<body>
+    <h1>Board Game RAG</h1>
+
+    <div id="upload-container">
+        <form id="upload-form" action="/game/upload" method="post" enctype="multipart/form-data">
+            <input type="file" name="file" id="file-input">
+            <button type="submit">Upload Rules</button>
+        </form>
+    </div>
+
+    <div id="chat-container"></div>
+
+    <div id="input-container">
+        <input type="text" id="question-input" placeholder="Ask a question about the rules...">
+        <button id="ask-button">Ask</button>
+        <button id="how-to-play-button">How to Play</button>
+    </div>
+
+    <script>
+        const uploadForm = document.getElementById('upload-form');
+        const chatContainer = document.getElementById('chat-container');
+        const questionInput = document.getElementById('question-input');
+        const askButton = document.getElementById('ask-button');
+        const howToPlayButton = document.getElementById('how-to-play-button');
+
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(uploadForm);
+            const response = await fetch('/game/upload', {
+                method: 'POST',
+                body: formData
+            });
+            const result = await response.text();
+            appendMessage('System', result);
+        });
+
+        askButton.addEventListener('click', async () => {
+            const question = questionInput.value;
+            if (question) {
+                appendMessage('You', question);
+                questionInput.value = '';
+                const response = await fetch(`/game/ask?q=${encodeURIComponent(question)}`);
+                const answer = await response.text();
+                appendMessage('Agent', answer);
+            }
+        });
+
+        howToPlayButton.addEventListener('click', async () => {
+            appendMessage('You', 'How to play?');
+            const response = await fetch('/game/how-to-play');
+            const answer = await response.text();
+            appendMessage('Agent', answer);
+        });
+
+        function appendMessage(sender, message) {
+            const messageElement = document.createElement('div');
+            messageElement.innerHTML = `<strong>${sender}:</strong> ${message}`;
+            chatContainer.appendChild(messageElement);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+    </script>
+</body>
+</html>
